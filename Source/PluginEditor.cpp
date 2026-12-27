@@ -191,11 +191,12 @@ void RockMachineEditor::askPresetName()
     nameDialog->addTextEditor ("name", proc.getPresetName(), {});
     nameDialog->addButton ("SAVE", 1, juce::KeyPress (juce::KeyPress::returnKey));
     nameDialog->addButton ("CANCEL", 0, juce::KeyPress (juce::KeyPress::escapeKey));
-    nameDialog->enterModalState (true, juce::ModalCallbackFunction::create ([this] (int r)
+    juce::Component::SafePointer<RockMachineEditor> self (this);
+    nameDialog->enterModalState (true, juce::ModalCallbackFunction::create ([this, self] (int r)
     {
         if (r == 1 && nameDialog != nullptr)
             proc.savePreset (nameDialog->getTextEditorContents ("name"));
-        juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<RockMachineEditor> (this)]
+        juce::MessageManager::callAsync ([safe = self]
         {
             if (safe != nullptr && safe->nameDialog != nullptr) { safe->nameDialog->setLookAndFeel (nullptr); safe->nameDialog.reset(); }
         });
