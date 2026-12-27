@@ -45,6 +45,16 @@ inline const std::vector<FactoryPreset>& getFactoryPresets()
         { "SMOOTH LEVELER",      "SANS REVERBE",      "NIVELLE EN DOUCEUR",         0.55f, 5.00f, 0.25f, 0.60f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.20f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
         { "IRON COLOR ONLY",     "SANS REVERBE",      "TRANSFO: POIDS + DOUCEUR",   0.20f, 1.00f, 0.20f, 0.00f, 1.00f, 0, { 1, 1, 0, 0, 0, 0, 0 }, 0.90f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
         { "PARALLEL SQUASH",     "SANS REVERBE",      "COMPRESSION PARALLELE",      0.80f, 6.00f, 0.40f, -0.30f, 0.50f, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0.30f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
+        // ---------------- ROM 1985: the rack's own factory programs (reverbs only), its colour stages off, mix 35 % ----------------
+        { "REV 1 HALL",          "ROM 1985 (RACK)",   "PROG 1: HALL D'ORIGINE",     0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 0, 2.60f, 0.40f, 0.56f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "REV 2 ROOM",          "ROM 1985 (RACK)",   "PROG 2: ROOM D'ORIGINE",     0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 1, 1.50f, 0.30f, 0.67f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "REV 3 VOCAL",         "ROM 1985 (RACK)",   "PROG 3: VOCAL D'ORIGINE",    0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 2, 2.40f, 0.90f, 0.44f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "REV 4 PLATE",         "ROM 1985 (RACK)",   "PROG 4: PLATE D'ORIGINE",    0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 3, 1.80f, 0.20f, 0.67f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "EARLY REF 1",         "ROM 1985 (RACK)",   "PROG 5: PREMIERS ECHOS",     0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 4, 1.20f, 0.20f, 0.56f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "EARLY REF 2",         "ROM 1985 (RACK)",   "PROG 6: ECHOS DENSES",       0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 4, 3.50f, 0.10f, 0.56f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "GATE REVERB",         "ROM 1985 (RACK)",   "PROG 16: REVERBE COUPEE",    0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 5, 2.00f, 0.10f, 0.56f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "REVERSE GATE",        "ROM 1985 (RACK)",   "PROG 17: A L'ENVERS COUPEE", 0.00f, 0.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 6, 2.00f, 0.10f, 0.56f, 0.35f, 20, 0.50f, 0.00f, 0 },
+        { "COMPRESSOR",          "ROM 1985 (RACK)",   "PROG 19: COMPRESSEUR SEUL",  0.55f, 3.00f, 0.00f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.00f, 0, 2.60f, 0.40f, 0.55f, 0.00f, 20, 0.50f, 0.00f, 0 },
     };
     return p;
 }

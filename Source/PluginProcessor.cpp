@@ -91,12 +91,14 @@ void RockMachineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     if (std::abs (tn - lastTone) > 0.002f)
     {
         lastTone = tn;
-        const double fc = std::min (20000.0, 1100.0 * std::pow (18.0, (double) tn));
+        // 4..6 = the machine's own HF damping only (as on the original rack: HIGH 0.4..0.6) ; below: filtered darker ;
+        // above: presence boost on the tail
+        const double fc = std::min (20000.0, 1100.0 * std::pow (18.0, (double) tn / 0.4));
         for (int c = 0; c < 2; ++c)
         {
             toneLP[(size_t) c].set (vx::Bq::LP, sr, fc, 0.6, 0.0);
-            toneHi[(size_t) c].set (vx::Bq::HighShelf, sr, 4000.0, 0.7, 7.0 * std::max (0.0, (tn - 0.55) / 0.45));
-            toneLo[(size_t) c].set (vx::Bq::LowShelf, sr, 300.0, 0.7, 5.0 * std::max (0.0, (0.45 - tn) / 0.45));
+            toneHi[(size_t) c].set (vx::Bq::HighShelf, sr, 4000.0, 0.7, 7.0 * std::max (0.0, (tn - 0.6) / 0.4));
+            toneLo[(size_t) c].set (vx::Bq::LowShelf, sr, 300.0, 0.7, 5.0 * std::max (0.0, (0.4 - tn) / 0.4));
         }
     }
     const bool change = wantType != coreType || wantMode != coreMode;
