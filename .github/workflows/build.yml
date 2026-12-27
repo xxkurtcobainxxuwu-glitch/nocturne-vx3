@@ -23,6 +23,8 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item -Recurse "build/NocturneVX3_artefacts/Release/VST3/Nocturne VX-3.vst3" out/
           Copy-Item "INSTALL.txt" out/
+          Copy-Item "LICENSE.txt" out/
+          Copy-Item "Assets/OFL.txt" out/
 
       - name: Upload
         uses: actions/upload-artifact@v4
