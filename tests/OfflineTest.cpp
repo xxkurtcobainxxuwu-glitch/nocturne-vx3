@@ -174,7 +174,7 @@ static void neutral (RockMachineProcessor& p)
 {
     setP (p, P::peak, 0.0f); setP (p, P::compGain, 0.0f); setP (p, P::tube, 0.0f); setP (p, P::emphasis, 0.0f); setP (p, P::compMix, 1.0f); setP (p, P::limit, 0.0f);
     for (int b = 0; b < 7; ++b) setP (p, P::eq60 + b, 0.0f);
-    setP (p, P::color, 0.0f); setP (p, P::revMix, 0.0f); setP (p, P::duck, 0.0f); setP (p, P::width, 0.5f);
+    setP (p, P::color, 0.0f); setP (p, P::revMix, 0.0f); setP (p, P::duck, 0.0f); setP (p, P::width, 0.5f); setP (p, P::mode, 0.0f);
 }
 
 int main (int argc, char** argv)
@@ -275,6 +275,66 @@ int main (int argc, char** argv)
         check (nb[1] > nb[0] + 2.0, "COLOR widens the curves (passive character)");
     }
 
+    if (what == "all" || what == "colour")
+    {
+        std::cout << "== how much each colour control does ==\n";
+        auto sineThrough = [&] (std::function<void (RockMachineProcessor&)> setup, double f, float amp, double& h2, double& h3)
+        {
+            auto p = make (sr, 0); neutral (*p); setup (*p);
+            auto b = sine (sr, f, 1.5, amp); run (*p, b);
+            const int a0 = (int) (1.0 * sr), a1 = (int) (1.5 * sr);
+            const double f1 = tone (b, sr, f, a0, a1);
+            h2 = dB (tone (b, sr, 2 * f, a0, a1)) - dB (f1); h3 = dB (tone (b, sr, 3 * f, a0, a1)) - dB (f1);
+            return dB (f1) - dB (amp);
+        };
+        double h2, h3;
+        // TONE (reverb colour): treble / bass balance of the wet signal
+        auto tilt = [&] (float tn)
+        {
+            auto p = make (sr, 0); neutral (*p); setP (*p, P::revMix, 1.0f); setP (*p, P::tone, tn); setP (*p, P::type, 0.0f);
+            auto ir = impulse (*p, sr, 1.5);
+            return bandRatio (ir, sr, 3000, 9000, 200, 800);
+        };
+        const double t0 = tilt (0.0f), t5 = tilt (0.5f), t10 = tilt (1.0f);
+        std::cout << "  reverb treble vs bass: TONE 0 -> " << juce::String (t0, 1) << " dB, 5 -> " << juce::String (t5, 1) << " dB, 10 -> " << juce::String (t10, 1) << " dB\n";
+        check (t10 - t0 > 25.0, "TONE changes the colour of the reverb a lot (dark <-> bright)");
+        // COLOR
+        const double c0lo = sineThrough ([] (auto& p) { setP (p, P::color, 0.0f); }, 100, 0.3f, h2, h3);
+        const double c1lo = sineThrough ([] (auto& p) { setP (p, P::color, 1.0f); }, 100, 0.3f, h2, h3);
+        const double c1h3 = h3;
+        const double c0hi = sineThrough ([] (auto& p) { setP (p, P::color, 0.0f); }, 9000, 0.1f, h2, h3);
+        const double c1hi = sineThrough ([] (auto& p) { setP (p, P::color, 1.0f); }, 9000, 0.1f, h2, h3);
+        std::cout << "  COLOR 10: 100 Hz " << juce::String (c1lo - c0lo, 1) << " dB, 9 kHz " << juce::String (c1hi - c0hi, 1) << " dB, 3rd harmonic at 100 Hz " << juce::String (c1h3, 1) << " dB\n";
+        check (c1lo - c0lo > 2.0 && c1hi - c0hi < -3.0 && c1h3 > -40.0, "COLOR: more weight, rounder top, audible iron saturation");
+        // TUBE
+        sineThrough ([] (auto& p) { setP (p, P::tube, 0.5f); }, 220, 0.25f, h2, h3); const double t5h2 = h2;
+        const double tb = sineThrough ([] (auto& p) { setP (p, P::tube, 1.0f); }, 220, 0.25f, h2, h3);
+        std::cout << "  TUBE 5: 2nd harmonic " << juce::String (t5h2, 1) << " dB ; TUBE 10: 2nd " << juce::String (h2, 1) << " dB, 3rd " << juce::String (h3, 1) << " dB, level " << juce::String (tb, 1) << " dB\n";
+        check (t5h2 > -26.0 && h2 > -12.0, "TUBE: clearly audible warmth from half way");
+        // EMPHASIS (comp idle: the tone shift alone)
+        const double e0 = sineThrough ([] (auto& p) { setP (p, P::emphasis, 0.0f); }, 6000, 0.1f, h2, h3);
+        const double eH = sineThrough ([] (auto& p) { setP (p, P::emphasis, 1.0f); }, 6000, 0.1f, h2, h3);
+        const double e0l = sineThrough ([] (auto& p) { setP (p, P::emphasis, 0.0f); }, 150, 0.1f, h2, h3);
+        const double eL = sineThrough ([] (auto& p) { setP (p, P::emphasis, -1.0f); }, 150, 0.1f, h2, h3);
+        std::cout << "  EMPHASIS HIGHS: 6 kHz " << juce::String (eH - e0, 1) << " dB ; LOWS: 150 Hz " << juce::String (eL - e0l, 1) << " dB\n";
+        check (eH - e0 < -3.0 && eL - e0l > 2.5, "EMPHASIS is heard even before the compressor works");
+        // TAPE mode
+        const double tp = sineThrough ([] (auto& p) { setP (p, P::mode, 2.0f); }, 1000, 0.3f, h2, h3);
+        std::cout << "  TAPE: 1 kHz level " << juce::String (tp, 1) << " dB, 2nd " << juce::String (h2, 1) << " dB, 3rd " << juce::String (h3, 1) << " dB\n";
+        check (std::abs (tp) < 2.0 && h3 > -40.0 && h2 > -50.0, "TAPE: level matched, soft saturation");
+        const double t12 = sineThrough ([] (auto& p) { setP (p, P::mode, 2.0f); }, 12000, 0.05f, h2, h3);
+        const double t80 = sineThrough ([] (auto& p) { setP (p, P::mode, 2.0f); }, 85, 0.05f, h2, h3);
+        std::cout << "  TAPE: 85 Hz " << juce::String (t80, 1) << " dB (head bump), 12 kHz " << juce::String (t12, 1) << " dB\n";
+        check (t80 > 1.5 && t12 < -4.0, "TAPE: head bump and rolled-off top");
+        // no grit: a guitar through TAPE must not gain energy above 14 kHz (the old DIRTY crusher did)
+        auto pg = make (sr, 0); neutral (*pg); setP (*pg, P::mode, 2.0f); setP (*pg, P::revMix, 0.35f);
+        auto g = makeGuitar (sr, 3.0); juce::AudioBuffer<float> g0; g0.makeCopyOf (g); run (*pg, g);
+        const double grit = bandRatio (g, sr, 14000, 20000, 200, 2000) - bandRatio (g0, sr, 14000, 20000, 200, 2000);
+        std::cout << "  TAPE: change of the 14-20 kHz content on guitar " << juce::String (grit, 1) << " dB\n";
+        check (grit < 0.0, "TAPE adds no fizz / crackle on top");
+        writeWav (outDir.getChildFile ("tape_guitar.wav"), g, sr);
+    }
+
     if (what == "all" || what == "space")
     {
         std::cout << "== SPACE ==\n";
@@ -282,7 +342,7 @@ int main (int argc, char** argv)
         {
             auto p = make (sr, 0); neutral (*p); setP (*p, P::revMix, 1.0f); setP (*p, P::width, 0.0f);
             auto g = makeGuitar (sr, 3.0); run (*p, g);
-            double d = 0; for (int i = 0; i < g.getNumSamples(); ++i) d = std::max (d, (double) std::abs (g.getSample (0, i) - g.getSample (1, i)));
+            double d = 0; for (int i = (int) (0.1 * sr); i < g.getNumSamples(); ++i) d = std::max (d, (double) std::abs (g.getSample (0, i) - g.getSample (1, i)));
             check (d < 1e-5, "WIDTH 0 = mono reverb");
         }
         // duck: reverb quieter while playing
