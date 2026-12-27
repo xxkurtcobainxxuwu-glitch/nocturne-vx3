@@ -27,6 +27,22 @@ for n, (x, y, r) in knobs.items():
 for b in range(7):
     x = 206 + 19 * b; rect(x - 7.5, 217, x + 7.5, 316)                     # fader slots + caps -> live
 rect(150, 286, 168, 303)                                                    # COMP/LIMIT lever -> live
+angles = { 'peak': 54.0, 'gain': -30.0, 'tube': -54.0, 'emph': 0.0, 'cmix': 135.0, 'color': -40.5, 'type': -135.0,
+           'time': -4.0, 'pre': -27.0, 'tone': 13.5, 'rmix': -59.4, 'lowcut': -15.4, 'width': 13.5, 'duck': -94.5, 'out': 45.0 }
+# printed knob pointers -> removed (the knob body and its lighting stay still, the plugin draws the pointer live):
+# inside each knob cap the pointer is the only bright stroke
+lum = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+yy, xx = np.mgrid[0:H, 0:W]
+for n, (x, y, r) in knobs.items():
+    cap = (xx - x * K) ** 2 + (yy - y * K) ** 2 <= (r * 1.06 * K) ** 2
+    m = (cap & (lum > 118)).astype(np.uint8) * 255
+    ray = np.zeros((H, W), np.uint8); t = math.radians(angles[n])                  # the pointer tip can poke past the cap
+    cv2.line(ray, (int(x * K), int(y * K)), (int((x + 1.15 * r * math.sin(t)) * K), int((y - 1.15 * r * math.cos(t)) * K)), 255, 5)
+    m |= ((ray > 0) & (lum > 85)).astype(np.uint8) * 255
+    da = (np.degrees(np.arctan2(xx - x * K, -(yy - y * K))) - angles[n] + 180) % 360 - 180   # sector around the printed angle
+    m |= (cap & (np.abs(da) < 25) & (lum > 88)).astype(np.uint8) * 255
+    m = cv2.dilate(m, np.ones((5, 5), np.uint8))
+    mask |= m
 img = cv2.inpaint(img, mask, 5, cv2.INPAINT_TELEA)
 # the two big areas (MODE switch + legends, POWER label/LED/rocker) are refilled with the panel's own grain instead of
 # inpainting, which smears the nearby frame line into a light ghost
@@ -47,8 +63,7 @@ refill(601.5, 216, 628, 302)                            # POWER label, LED, rock
 # pointer angle printed on each knob (0 = up, clockwise, degrees): the photo was made from the plugin mock-up, so the
 # pointers sit where the mock-up drew them (sweep -135..+135). Automatic detection was checked and is less reliable
 # (the knob highlights fool it), so the mock-up values are used.
-angles = { 'peak': 54.0, 'gain': -30.0, 'tube': -54.0, 'emph': 0.0, 'cmix': 135.0, 'color': -40.5, 'type': -135.0,
-           'time': -4.0, 'pre': -27.0, 'tone': 13.5, 'rmix': -59.4, 'lowcut': -15.4, 'width': 13.5, 'duck': -94.5, 'out': 45.0 }
+
 blur = cv2.GaussianBlur(img, (0, 0), 0.8)
 img = cv2.addWeighted(img, 1.25, blur, -0.25, 0)
 cv2.imwrite(os.path.join(ROOT, 'Assets', 'vx_bg.jpg'), img, [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
