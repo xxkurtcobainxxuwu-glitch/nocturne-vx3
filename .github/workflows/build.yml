@@ -14,15 +14,14 @@ jobs:
       - name: Configure (CMake + JUCE)
         run: cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build VST3 + Standalone
-        run: cmake --build build --config Release --parallel --target NocturneVX3_VST3 NocturneVX3_Standalone
+      - name: Build VST3
+        run: cmake --build build --config Release --parallel --target NocturneVX3_VST3
 
       - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item -Recurse "build/NocturneVX3_artefacts/Release/VST3/Nocturne VX-3.vst3" out/
-          Copy-Item "build/NocturneVX3_artefacts/Release/Standalone/Nocturne VX-3.exe" out/
           Copy-Item "INSTALL.txt" out/
 
       - name: Upload
