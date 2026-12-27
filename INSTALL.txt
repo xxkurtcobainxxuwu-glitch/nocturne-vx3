@@ -17,10 +17,10 @@ COMP  (optical leveler with a tube stage - it is about colour)
 EQ    seven faders (60 / 150 / 400 / 1k / 2.5k / 6k / 12k, +-12 dB)
   COLOR           clean, tight curves -> broad passive curves with transformer warmth
 SPACE (16-bit digital reverb)
-  TYPE  HALL ROOM VOCAL PLATE EARLY GATE REVERSE     TIME  PRE-DELAY  TONE (brightness of the tail)  MIX
+  TYPE  HALL ROOM VOCAL PLATE EARLY GATE REVERSE     TIME  PRE-DELAY  TONE (dark <-> bright reverb)  MIX
   LOW CUT  takes the lows out of the reverb          WIDTH  0 = mono, 50 % = normal, 100 % = extra wide
   DUCK     the reverb steps back while you play      MODE  VINTAGE (31.25 kHz, 12 kHz band, 16-bit grain)
-                                                           CLEAN (full bandwidth) / DIRTY (crushed, infinite TIME)
+                                                           CLEAN (full bandwidth) / TAPE (worn tape deck on the whole sound)
 OUTPUT, POWER (off = untouched signal)
 
 Original design; not affiliated with or endorsed by any manufacturer.
