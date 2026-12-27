@@ -186,16 +186,16 @@ public:
     void paint (juce::Graphics& g) override
     {
         const float lx = cx - (float) getX(), ly = cy - (float) getY();
-        const float ang = -135.0f + 270.0f * (float) valueToProportionOfLength (getValue());
-        {
-            juce::Graphics::ScopedSaveState ss (g);
-            juce::Path clip; clip.addEllipse (lx - rad, ly - rad, rad * 2.0f, rad * 2.0f);
-            g.reduceClipRegion (clip);
-            g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-            g.drawImageTransformed (bg, juce::AffineTransform::scale (1.0f / lay::bgScale)
-                                         .translated (-(float) getX(), -(float) getY())
-                                         .rotated (juce::degreesToRadians (ang - baked), lx, ly));
-        }
+        // the knob itself (body, knurl, lighting) is in the photo and stays still - only the pointer line turns
+        const float ang = juce::degreesToRadians (-135.0f + 270.0f * (float) valueToProportionOfLength (getValue()));
+        const float sx = std::sin (ang), sy = -std::cos (ang);
+        const juce::Line<float> ln (lx + sx * rad * 0.16f, ly + sy * rad * 0.16f, lx + sx * rad * 0.9f, ly + sy * rad * 0.9f);
+        g.setColour (juce::Colours::black.withAlpha (0.55f));
+        g.drawLine (ln.withShortenedStart (0.0f).getStart().x + 0.5f, ln.getStart().y + 0.7f, ln.getEnd().x + 0.5f, ln.getEnd().y + 0.7f, 2.6f);
+        g.setColour (juce::Colour (0xffe9e5d8));
+        g.drawLine (ln, 1.5f);
+        g.setColour (juce::Colours::white.withAlpha (0.9f));
+        g.fillEllipse (ln.getEnd().x - 0.8f, ln.getEnd().y - 0.8f, 1.6f, 1.6f);
         if (hot)
         {
             g.setColour (juce::Colour (0xff6fd6e8).withAlpha (0.45f));
@@ -216,7 +216,7 @@ public:
 private:
     void show() { popup.show (title, getTextFromValue (getValue()), { cx, cy - rad - 6.0f }); }
     juce::Image bg;
-    float cx, cy, rad, baked;
+    float cx, cy, rad, baked;   // baked = angle of the pointer printed in the photo (now removed by make_skin.py)
     ValuePopup& popup;
     bool value, hot = false;
 };
@@ -316,7 +316,7 @@ private:
     bool hot = false;
 };
 
-/** 3-position slide switch with legends on the right (VINTAGE / CLEAN / DIRTY) */
+/** 3-position slide switch with legends on the right (VINTAGE / CLEAN / TAPE) */
 class ModeSwitch : public juce::Component, public juce::SettableTooltipClient
 {
 public:
@@ -336,7 +336,7 @@ public:
         g.drawText ("MODE", juce::Rectangle<float> (lx - 8.0f, 0.0f, 40.0f, 8.0f), juce::Justification::centredLeft, false);
         const float y0 = lay::modeY0 - (float) getY(), y1 = lay::modeY1 - (float) getY();
         g.setColour (juce::Colour (0xff050505)); g.fillRoundedRectangle (lx - 3.0f, y0 - 6.0f, 6.0f, y1 - y0 + 12.0f, 2.5f);
-        const char* names[3] = { "VINTAGE", "CLEAN", "DIRTY" };
+        const char* names[3] = { "VINTAGE", "CLEAN", "TAPE" };
         for (int k = 0; k < 3; ++k)
         {
             const float y = y0 + (y1 - y0) * (float) k / 2.0f;
