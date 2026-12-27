@@ -334,6 +334,9 @@ int main (int argc, char** argv)
         auto g = makeGuitar (sr, 1.0); setP (*p, P::peak, 0.7f); run (*p, g);
         for (int i = 0; i < 20; ++i) if (auto* e = dynamic_cast<RockMachineEditor*> (ed.get())) e->refreshNow();
         snap ("editor.png", 1.0f);
+        { const auto w0 = ed->getWidth(), h0 = ed->getHeight();
+          ed->setSize ((int) lay::W * 2, (int) lay::totalH * 2);                 // largest default size: the photo is 1:1 there
+          snap ("editor_2x.png", 1.0f); ed->setSize (w0, h0); }
         setP (*p, P::mode, 2.0f); setP (*p, P::limit, 1.0f); setP (*p, P::power, 0.0f); setP (*p, P::eq1k, 8.0f);
         snap ("editor_alt.png", 1.0f);
         std::cout << "== editor " << ed->getWidth() << "x" << ed->getHeight() << "\n";
