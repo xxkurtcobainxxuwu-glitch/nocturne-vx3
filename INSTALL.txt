@@ -24,3 +24,6 @@ SPACE (16-bit digital reverb)
 OUTPUT, POWER (off = untouched signal)
 
 Original design; not affiliated with or endorsed by any manufacturer.
+
+Free software (GNU AGPL v3) - source code: https://github.com/xxkurtcobainxxuwu-glitch/nocturne-vx3
+The interface font Barlow Condensed is under the SIL Open Font License 1.1 (OFL.txt).
