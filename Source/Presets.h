@@ -1,11 +1,12 @@
 #pragma once
 #include <vector>
 
-// Factory programs. type: 0 HALL 1 ROOM 2 VOCAL 3 PLATE 4 EARLY 5 GATE 6 REVERSE ; mode: 0 VINTAGE 1 CLEAN 2 DIRTY
-// eq = 60 / 150 / 400 / 1k / 2.5k / 6k / 12k in dB. Pre-delay is a fraction of the mode's range (VINTAGE 50 ms, CLEAN 500 ms, DIRTY 2 s).
+// Factory programs. type: 0 HALL 1 ROOM 2 VOCAL 3 PLATE 4 EARLY 5 GATE 6 REVERSE ; mode: 0 VINTAGE 1 CLEAN 2 TAPE
+// eq = 60 / 150 / 400 / 1k / 2.5k / 6k / 12k in dB. Pre-delay is a fraction of the mode's range (VINTAGE / TAPE 50 ms, CLEAN 500 ms).
+// The name says the flavour, desc (shown on the display and in the menu) says what it does to the guitar.
 struct FactoryPreset
 {
-    const char* name; const char* cat;
+    const char* name; const char* cat; const char* desc;
     float peak, cgain, tube, emph, cmix; int limit;
     float eq[7]; float color;
     int type; float time, pre, tone, rmix, lowcut, width, duck; int mode;
@@ -14,38 +15,36 @@ struct FactoryPreset
 inline const std::vector<FactoryPreset>& getFactoryPresets()
 {
     static const std::vector<FactoryPreset> p = {
-        // ---------------- VINTAGE SPACES : the 16-bit / 31.25 kHz / 12 kHz machine sound ----------------
-        { "DEEP NIGHT HALL",     "VINTAGE SPACES", 0.30f, 2.0f, 0.30f, 0.0f, 1.0f, 0, { 0, 0, -1, 0, 1, 1, 0 }, 0.35f, 0, 2.6f, 0.40f, 0.55f, 0.28f, 90, 0.55f, 0.15f, 0 },
-        { "MIDNIGHT ROOM",       "VINTAGE SPACES", 0.25f, 1.5f, 0.25f, 0.0f, 1.0f, 0, { 0, 1, 0, 0, 0, 1, 0 }, 0.30f, 1, 1.1f, 0.20f, 0.60f, 0.22f, 80, 0.50f, 0.10f, 0 },
-        { "80S BRIGHT PLATE",    "VINTAGE SPACES", 0.30f, 2.0f, 0.20f, 0.2f, 1.0f, 0, { -1, 0, -1, 0, 1, 2, 1 }, 0.25f, 3, 1.8f, 0.30f, 0.80f, 0.25f, 120, 0.60f, 0.20f, 0 },
-        { "DARK PLATE",          "VINTAGE SPACES", 0.35f, 2.5f, 0.40f, -0.2f, 1.0f, 0, { 1, 1, 0, -1, 0, 0, -1 }, 0.55f, 3, 3.0f, 0.30f, 0.35f, 0.30f, 100, 0.55f, 0.20f, 0 },
-        { "VOCAL GLOW",          "VINTAGE SPACES", 0.30f, 2.0f, 0.30f, 0.3f, 1.0f, 0, { -1, 0, -1, 1, 2, 1, 0 }, 0.30f, 2, 2.2f, 0.50f, 0.60f, 0.25f, 150, 0.50f, 0.25f, 0 },
-        { "CLEAN GUITAR SPACE",  "VINTAGE SPACES", 0.35f, 2.5f, 0.35f, 0.2f, 1.0f, 0, { -1, 0, -1, 0, 1, 1, 1 }, 0.35f, 0, 3.2f, 0.60f, 0.50f, 0.35f, 120, 0.65f, 0.30f, 0 },
-        { "HEAVY RIFF AIR",      "VINTAGE SPACES", 0.40f, 3.0f, 0.40f, -0.1f, 0.8f, 0, { 1, 0, -2, 0, 1, 0, -1 }, 0.45f, 1, 1.4f, 0.30f, 0.45f, 0.15f, 200, 0.60f, 0.55f, 0 },
-        { "WALL OF NIGHT",       "VINTAGE SPACES", 0.45f, 3.5f, 0.45f, 0.0f, 0.8f, 0, { 1, 1, -1, -1, 0, 1, 0 }, 0.50f, 0, 6.0f, 0.70f, 0.45f, 0.40f, 150, 0.80f, 0.45f, 0 },
-        { "SNARE GATE 85",       "VINTAGE SPACES", 0.30f, 2.0f, 0.30f, 0.0f, 1.0f, 0, { 0, 1, 0, 0, 1, 0, 0 }, 0.30f, 5, 3.0f, 0.10f, 0.60f, 0.35f, 80, 0.60f, 0.00f, 0 },
-        { "FLAT GATE",           "VINTAGE SPACES", 0.30f, 2.0f, 0.30f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.30f, 5, 99.0f, 0.00f, 0.60f, 0.35f, 80, 0.70f, 0.00f, 0 },
-        { "REVERSE TIDE",        "VINTAGE SPACES", 0.25f, 1.5f, 0.25f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 1, 0 }, 0.30f, 6, 0.6f, 0.00f, 0.60f, 0.45f, 100, 0.70f, 0.00f, 0 },
-        { "SLAP ROOM",           "VINTAGE SPACES", 0.30f, 2.0f, 0.30f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 1, 0, 0 }, 0.30f, 4, 1.0f, 0.20f, 0.60f, 0.25f, 100, 0.50f, 0.10f, 0 },
-        { "WIDE REFLECTIONS",    "VINTAGE SPACES", 0.30f, 2.0f, 0.30f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 1, 1 }, 0.30f, 4, 3.0f, 0.30f, 0.60f, 0.30f, 100, 0.90f, 0.15f, 0 },
-        { "SMALL BOOTH",         "VINTAGE SPACES", 0.25f, 1.5f, 0.25f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.25f, 1, 0.5f, 0.05f, 0.70f, 0.18f, 80, 0.40f, 0.00f, 0 },
-        // ---------------- CLEAN SPACES : same algorithms, full bandwidth ----------------
-        { "CLEAN HALL",          "CLEAN SPACES",   0.25f, 1.5f, 0.20f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 1, 1 }, 0.20f, 0, 3.0f, 0.12f, 0.70f, 0.28f, 80, 0.60f, 0.15f, 1 },
-        { "SHOEGAZE WASH",       "CLEAN SPACES",   0.40f, 3.0f, 0.40f, 0.2f, 1.0f, 0, { 0, 1, 0, -1, 0, 1, 1 }, 0.40f, 0, 12.0f, 0.35f, 0.50f, 0.50f, 150, 0.90f, 0.20f, 1 },
-        { "AMBIENT 30 SEC",      "CLEAN SPACES",   0.30f, 2.0f, 0.30f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.30f, 0, 30.0f, 0.30f, 0.45f, 0.45f, 120, 0.90f, 0.10f, 1 },
-        { "AIRY PLATE",          "CLEAN SPACES",   0.25f, 1.5f, 0.20f, 0.3f, 1.0f, 0, { -1, 0, -1, 0, 1, 2, 2 }, 0.15f, 3, 2.0f, 0.10f, 0.85f, 0.25f, 150, 0.70f, 0.20f, 1 },
-        { "LONG PRE-DELAY",      "CLEAN SPACES",   0.30f, 2.0f, 0.30f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.30f, 0, 4.0f, 0.55f, 0.55f, 0.35f, 120, 0.70f, 0.30f, 1 },
-        // ---------------- DIRTY SPACES : crushed, saturated, infinite ----------------
-        { "BROKEN TAPE SPACE",   "DIRTY SPACES",   0.45f, 3.0f, 0.60f, 0.0f, 1.0f, 0, { 1, 1, 0, 0, 0, -1, -2 }, 0.60f, 0, 5.0f, 0.30f, 0.45f, 0.35f, 120, 0.60f, 0.20f, 2 },
-        { "INFINITE DRONE",      "DIRTY SPACES",   0.40f, 2.5f, 0.50f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 0, -1 }, 0.50f, 0, 99.0f, 0.30f, 0.45f, 0.45f, 150, 0.90f, 0.40f, 2 },
-        { "CRUSHED ROOM",        "DIRTY SPACES",   0.50f, 3.5f, 0.60f, -0.2f, 1.0f, 0, { 1, 0, -1, 0, 1, 0, -1 }, 0.55f, 1, 1.2f, 0.10f, 0.50f, 0.30f, 100, 0.50f, 0.20f, 2 },
-        { "ONE SECOND LATER",    "DIRTY SPACES",   0.35f, 2.0f, 0.40f, 0.0f, 1.0f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.40f, 0, 4.0f, 0.70f, 0.50f, 0.35f, 120, 0.70f, 0.40f, 2 },
-        // ---------------- TONE ONLY : compressor + EQ colour, no reverb ----------------
-        { "WARM GLUE",           "TONE ONLY",      0.35f, 2.5f, 0.40f, 0.0f, 1.0f, 0, { 1, 0, 0, 0, 0, 0, 0 }, 0.50f, 0, 2.6f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
-        { "PARALLEL PUNCH",      "TONE ONLY",      0.65f, 6.0f, 0.35f, -0.3f, 0.5f, 0, { 1, 0, -1, 0, 1, 0, 0 }, 0.35f, 0, 2.6f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
-        { "VELVET LEVELER",      "TONE ONLY",      0.50f, 4.0f, 0.30f, 0.6f, 1.0f, 0, { 0, 0, 0, 0, -1, -1, 0 }, 0.45f, 0, 2.6f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
-        { "90S TUBE GRIT",       "TONE ONLY",      0.45f, 3.0f, 0.80f, 0.0f, 1.0f, 0, { 0, 1, 1, 0, 1, 0, -1 }, 0.70f, 0, 2.6f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
-        { "LIMITED WALL",        "TONE ONLY",      0.60f, 5.0f, 0.40f, 0.0f, 1.0f, 1, { 1, 0, -1, 0, 1, 1, 0 }, 0.40f, 0, 2.6f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
+        { "VHS WARM TAPE",       "TAPE & VHS",        "CHAUD, AIGUS ARRONDIS",      0.35f, 3.00f, 0.50f, 0.30f, 1.00f, 0, { 1, 1, 0, 0, -1, -2, -3 }, 0.60f, 1, 1.00f, 0.20f, 0.30f, 0.20f, 60, 0.50f, 0.20f, 2 },
+        { "REWIND DARK HALL",    "TAPE & VHS",        "SOMBRE ET FEUTRE, HALL",     0.30f, 2.50f, 0.40f, 0.20f, 1.00f, 0, { 1, 1, 0, -1, -1, -2, -4 }, 0.50f, 0, 3.50f, 0.40f, 0.10f, 0.32f, 90, 0.70f, 0.30f, 2 },
+        { "TRACKING LO-FI ROOM", "TAPE & VHS",        "LO-FI, MEDIUMS, BANDE USEE", 0.45f, 4.00f, 0.60f, 0.00f, 1.00f, 0, { -6, -2, 2, 3, 1, -4, -8 }, 0.80f, 1, 0.80f, 0.10f, 0.25f, 0.22f, 150, 0.30f, 0.10f, 2 },
+        { "CAMCORDER MONO",      "TAPE & VHS",        "MINI HP, ETROIT ET MONO",    0.50f, 4.00f, 0.50f, 0.00f, 1.00f, 0, { -10, -6, 2, 5, 3, -6, -12 }, 0.70f, 4, 0.90f, 0.15f, 0.30f, 0.25f, 250, 0.00f, 0.00f, 2 },
+        { "MIXTAPE GLUE",        "TAPE & VHS",        "COMPRESSE ET SOUDE",         0.50f, 4.50f, 0.40f, 0.20f, 1.00f, 0, { 0, 1, 0, 0, 0, 0, -1 }, 0.50f, 1, 0.70f, 0.10f, 0.40f, 0.12f, 80, 0.50f, 0.30f, 2 },
+        { "PAUSE BUTTON SLAP",   "TAPE & VHS",        "ECHO COURT + BANDE",         0.30f, 2.00f, 0.35f, 0.00f, 1.00f, 0, { 0, 0, 0, 1, 1, -1, -2 }, 0.40f, 4, 1.50f, 0.50f, 0.40f, 0.30f, 100, 0.60f, 0.20f, 2 },
+        { "SHOEGAZE WALL",       "SHOEGAZE & DREAM",  "MUR DE SON, ENORME",         0.40f, 3.00f, 0.40f, 0.00f, 0.80f, 0, { 1, 1, -1, -1, 0, 1, 1 }, 0.40f, 0, 8.00f, 0.60f, 0.65f, 0.50f, 150, 0.95f, 0.50f, 0 },
+        { "SHOEGAZE TAPE WASH",  "SHOEGAZE & DREAM",  "NAPPE FLOUE ET CHAUDE",      0.40f, 3.00f, 0.50f, 0.20f, 0.80f, 0, { 1, 1, 0, -1, 0, -1, -2 }, 0.50f, 0, 12.00f, 0.50f, 0.30f, 0.55f, 120, 0.90f, 0.45f, 2 },
+        { "DREAM POP SHIMMER",   "SHOEGAZE & DREAM",  "BRILLANT, AERIEN, LONG",     0.30f, 2.00f, 0.20f, 0.30f, 1.00f, 0, { -1, 0, -1, 0, 1, 2, 3 }, 0.20f, 3, 6.00f, 0.35f, 1.00f, 0.40f, 200, 0.90f, 0.35f, 1 },
+        { "SLOWCORE FOG",        "SHOEGAZE & DREAM",  "BROUILLARD SOMBRE ET LENT",  0.30f, 2.00f, 0.40f, -0.20f, 1.00f, 0, { 1, 1, 0, -1, -1, -1, -2 }, 0.50f, 0, 9.00f, 0.50f, 0.05f, 0.42f, 100, 0.80f, 0.25f, 0 },
+        { "REVERSE MEMORY",      "SHOEGAZE & DREAM",  "REVERBE A L'ENVERS",         0.30f, 2.00f, 0.30f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 1, 1, 0 }, 0.30f, 6, 0.80f, 0.00f, 0.60f, 0.45f, 120, 0.75f, 0.00f, 0 },
+        { "NIGHT DRIVE AMBIENT", "SHOEGAZE & DREAM",  "AMBIANCE 20 S QUI RESPIRE",  0.35f, 2.50f, 0.30f, 0.20f, 1.00f, 0, { 0, 0, -1, 0, 0, 1, 1 }, 0.30f, 0, 20.00f, 0.40f, 0.55f, 0.45f, 150, 0.90f, 0.75f, 1 },
+        { "FAT CLEAN 93",        "TEINTES GUITARE",   "CLEAN GRAS ET ROND",         0.40f, 3.00f, 0.60f, -0.40f, 1.00f, 0, { 2, 3, 1, -1, 0, -1, -1 }, 0.70f, 1, 1.00f, 0.15f, 0.45f, 0.15f, 60, 0.50f, 0.20f, 0 },
+        { "BRIGHT JANGLE",       "TEINTES GUITARE",   "CLAIR, CRISTALLIN",          0.45f, 3.50f, 0.20f, 0.50f, 1.00f, 0, { -3, -1, -1, 1, 3, 4, 3 }, 0.15f, 3, 1.40f, 0.20f, 0.80f, 0.18f, 150, 0.60f, 0.25f, 1 },
+        { "GRUNGE THICK",        "TEINTES GUITARE",   "DISTO EPAISSE, MEDIUMS",     0.45f, 3.50f, 0.60f, -0.60f, 0.90f, 0, { 1, 2, 3, 1, -1, -2, -3 }, 0.60f, 1, 0.90f, 0.10f, 0.35f, 0.10f, 100, 0.50f, 0.40f, 0 },
+        { "SCOOPED 90S METAL",   "TEINTES GUITARE",   "MEDIUMS CREUSES",            0.40f, 3.00f, 0.30f, 0.00f, 1.00f, 0, { 3, 2, -4, -5, -1, 2, 1 }, 0.30f, 1, 0.60f, 0.10f, 0.50f, 0.08f, 90, 0.50f, 0.60f, 1 },
+        { "SMOOTH LEAD",         "TEINTES GUITARE",   "SOLO LISSE + ESPACE DECALE", 0.55f, 4.50f, 0.45f, 0.70f, 1.00f, 0, { -1, 0, 0, 1, 1, -1, -2 }, 0.40f, 3, 2.40f, 0.50f, 0.50f, 0.28f, 200, 0.70f, 0.55f, 1 },
+        { "TIGHT RIFF",          "TEINTES GUITARE",   "SERRE, PRECIS, SEC",         0.40f, 3.00f, 0.35f, -0.20f, 1.00f, 0, { -2, 1, 1, 0, 1, 0, -1 }, 0.35f, 1, 0.50f, 0.05f, 0.50f, 0.07f, 250, 0.40f, 0.70f, 0 },
+        { "TUBE SPARKLE CLEAN",  "TEINTES GUITARE",   "CLEAN BRILLANT + LAMPE",     0.30f, 2.50f, 0.55f, 0.30f, 1.00f, 0, { -1, 0, 0, 0, 2, 3, 2 }, 0.30f, 0, 1.80f, 0.30f, 0.75f, 0.20f, 150, 0.60f, 0.30f, 1 },
+        { "BIG 80S PLATE",       "ESPACES 80 / 90",   "PLATE 80S BRILLANTE",        0.30f, 2.00f, 0.30f, 0.20f, 1.00f, 0, { -1, 0, -1, 0, 1, 2, 1 }, 0.25f, 3, 2.50f, 0.40f, 0.80f, 0.30f, 150, 0.70f, 0.20f, 0 },
+        { "BRIGHT HALL 89",      "ESPACES 80 / 90",   "HALL CLAIR DE STUDIO",       0.30f, 2.00f, 0.30f, 0.00f, 1.00f, 0, { 0, 0, -1, 0, 1, 1, 1 }, 0.30f, 0, 2.80f, 0.40f, 0.75f, 0.30f, 120, 0.65f, 0.20f, 0 },
+        { "SNARE GATE 87",       "ESPACES 80 / 90",   "REVERBE COUPEE NETTE",       0.30f, 2.00f, 0.30f, 0.00f, 1.00f, 0, { 0, 1, 0, 0, 1, 0, 0 }, 0.30f, 5, 3.00f, 0.10f, 0.60f, 0.35f, 80, 0.60f, 0.00f, 0 },
+        { "SMALL STUDIO ROOM",   "ESPACES 80 / 90",   "PETITE PIECE NATURELLE",     0.25f, 1.50f, 0.25f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.30f, 1, 0.90f, 0.15f, 0.55f, 0.20f, 80, 0.50f, 0.10f, 0 },
+        { "DARK CATHEDRAL",      "ESPACES 80 / 90",   "GRANDE NEF SOMBRE",          0.30f, 2.00f, 0.35f, -0.20f, 1.00f, 0, { 1, 1, 0, -1, -1, -1, -2 }, 0.45f, 0, 7.00f, 0.60f, 0.20f, 0.35f, 100, 0.80f, 0.30f, 0 },
+        { "CLEAN HI-FI HALL",    "ESPACES 80 / 90",   "HALL PROPRE, SANS GRAIN",    0.25f, 1.50f, 0.20f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.20f, 0, 2.50f, 0.25f, 0.60f, 0.28f, 100, 0.60f, 0.15f, 1 },
+        { "TAPE ONLY",           "SANS REVERBE",      "BANDE SEULE, SANS ESPACE",   0.30f, 2.00f, 0.30f, 0.00f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.30f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 2 },
+        { "TUBE WARMTH ONLY",    "SANS REVERBE",      "CHALEUR LAMPE SEULE",        0.30f, 2.00f, 0.75f, 0.00f, 1.00f, 0, { 1, 1, 0, 0, 0, 0, -1 }, 0.30f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
+        { "SMOOTH LEVELER",      "SANS REVERBE",      "NIVELLE EN DOUCEUR",         0.55f, 5.00f, 0.25f, 0.60f, 1.00f, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0.20f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
+        { "IRON COLOR ONLY",     "SANS REVERBE",      "TRANSFO: POIDS + DOUCEUR",   0.20f, 1.00f, 0.20f, 0.00f, 1.00f, 0, { 1, 1, 0, 0, 0, 0, 0 }, 0.90f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
+        { "PARALLEL SQUASH",     "SANS REVERBE",      "COMPRESSION PARALLELE",      0.80f, 6.00f, 0.40f, -0.30f, 0.50f, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0.30f, 0, 2.60f, 0.30f, 0.55f, 0.00f, 90, 0.50f, 0.00f, 0 },
     };
     return p;
 }

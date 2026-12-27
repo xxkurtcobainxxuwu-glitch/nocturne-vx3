@@ -36,7 +36,12 @@ void RockMachineProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
     coreMode = (int) param (P::mode);
     machine.prepare (sr, coreType, n85::HiFi);          // allocate every buffer once for the largest rate
     machine.prepare (sr, coreType, n85::Original);
-    machine.prepare (sr, coreType, coreMode);
+    machine.prepare (sr, coreType, coreModeFor (coreMode));
+    tape.prepare (sr);
+    tapeStep = (float) (1.0 / (0.02 * sr));
+    tapeAmt = coreMode == 2 ? 1.0f : 0.0f;
+    lastTone = -1.0f;
+    for (auto* a : { &toneLP, &toneHi, &toneLo }) for (auto& b : *a) b.reset();
     fadeStep = (float) (1.0 / (0.012 * sr));
     onStep = (float) (1.0 / (0.02 * sr));
     fade = 1.0f;
@@ -75,12 +80,25 @@ void RockMachineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     // ---- SPACE ----
     const int wantType = (int) param (P::type), wantMode = (int) param (P::mode);
     n85::Core::Settings s;
-    s.type = wantType; s.mode = coreMode;
+    s.type = wantType; s.mode = coreModeFor (coreMode);
     s.time = param (P::time); s.predelay = param (P::predelay); s.size = sizeFromTime (s.time);
     s.diffusion = 0.7f; s.high = 0.1f + 0.9f * param (P::tone); s.lowcut = param (P::lowcut);
-    s.dirt = 0.45f; s.chaos = 0.0f; s.freeze = false;
+    s.dirt = 0.0f; s.chaos = 0.0f; s.freeze = false;
     machine.getCore().set (s);
-    machine.dirt = coreMode == n85::Overdrive ? s.dirt : 0.0f;
+    machine.dirt = 0.0f;
+    // TONE colours the reverb itself: 0 = dark, muffled tail ; 5 = natural ; 10 = bright, airy, sparkly
+    const float tn = param (P::tone);
+    if (std::abs (tn - lastTone) > 0.002f)
+    {
+        lastTone = tn;
+        const double fc = std::min (20000.0, 1100.0 * std::pow (18.0, (double) tn));
+        for (int c = 0; c < 2; ++c)
+        {
+            toneLP[(size_t) c].set (vx::Bq::LP, sr, fc, 0.6, 0.0);
+            toneHi[(size_t) c].set (vx::Bq::HighShelf, sr, 4000.0, 0.7, 7.0 * std::max (0.0, (tn - 0.55) / 0.45));
+            toneLo[(size_t) c].set (vx::Bq::LowShelf, sr, 300.0, 0.7, 5.0 * std::max (0.0, (0.45 - tn) / 0.45));
+        }
+    }
     const bool change = wantType != coreType || wantMode != coreMode;
 
     const float mix = param (P::revMix);
@@ -105,15 +123,22 @@ void RockMachineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             if (fade <= 0.0f)
             {
                 fade = 0.0f;
-                if (wantMode != coreMode) { coreMode = wantMode; coreType = wantType; s.mode = coreMode; machine.prepare (sr, coreType, coreMode); machine.getCore().set (s); }
+                if (wantMode != coreMode)
+                {
+                    const bool engineChange = coreModeFor (wantMode) != coreModeFor (coreMode);
+                    coreMode = wantMode; coreType = wantType; s.mode = coreModeFor (coreMode);
+                    if (engineChange) { machine.prepare (sr, coreType, s.mode); machine.getCore().set (s); }
+                    else machine.getCore().setType (coreType);
+                }
                 else if (wantType != coreType) { coreType = wantType; machine.getCore().setType (coreType); }
-                machine.dirt = coreMode == n85::Overdrive ? s.dirt : 0.0f;
             }
         }
         else if (fade < 1.0f) fade = std::min (1.0f, fade + fadeStep);
 
         float rl = 0.0f, rr = 0.0f;
         machine.process (mono, rl, rr);
+        rl = (float) toneLo[0] (toneHi[0] (toneLP[0] (rl)));
+        rr = (float) toneLo[1] (toneHi[1] (toneLP[1] (rr)));
         // WIDTH on the reverb: 0 = mono, 50 % = as designed, 100 % = extra wide
         const float wd = widthS.getNextValue();
         const float mid = 0.5f * (rl + rr), side = 0.5f * (rl - rr) * (wd * 2.0f);
@@ -126,7 +151,11 @@ void RockMachineProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         const float k = fade * wetG.getNextValue() * duckGain;
         const float dg = dryG.getNextValue();
         const float og = outG.getNextValue();
-        float yl = (xl * dg + rl * k) * og, yr = (xr * dg + rr * k) * og;
+        float yl = xl * dg + rl * k, yr = xr * dg + rr * k;
+        // TAPE mode: the whole sound through the tape deck
+        tapeAmt = wantMode == 2 ? std::min (1.0f, tapeAmt + tapeStep) : std::max (0.0f, tapeAmt - tapeStep);
+        tape.process (yl, yr, tapeAmt);
+        yl *= og; yr *= og;
         // POWER: off = the untouched input
         on = powerOn ? std::min (1.0f, on + onStep) : std::max (0.0f, on - onStep);
         yl = inL[i] + (yl - inL[i]) * on;

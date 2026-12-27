@@ -8,6 +8,7 @@
 class RockMachineProcessor : public juce::AudioProcessor
 {
 public:
+    static int coreModeFor (int m) { return m == 2 ? n85::Original : m; }   // TAPE = vintage engine + tape deck
     RockMachineProcessor();
     ~RockMachineProcessor() override = default;
 
@@ -58,6 +59,9 @@ private:
     vx::Opto opto;
     vx::ColorEq eq;
     n85::Machine machine;
+    vx::Tape tape;
+    std::array<vx::Bq, 2> toneLP, toneHi, toneLo;
+    float lastTone = -1.0f, tapeAmt = 0.0f, tapeStep = 0.001f;
     double sr = 44100.0;
     int coreType = 0, coreMode = 0;
     float fade = 1.0f, fadeStep = 0.001f;

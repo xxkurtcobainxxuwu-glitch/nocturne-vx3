@@ -31,7 +31,7 @@ namespace P
 namespace Choices
 {
     inline const juce::StringArray types { "HALL", "ROOM", "VOCAL", "PLATE", "EARLY", "GATE", "REVERSE" };
-    inline const juce::StringArray modes { "VINTAGE", "CLEAN", "DIRTY" };
+    inline const juce::StringArray modes { "VINTAGE", "CLEAN", "TAPE" };
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();

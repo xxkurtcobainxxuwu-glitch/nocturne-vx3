@@ -41,6 +41,8 @@ private:
 
     std::array<float, P::NumParams> last {};
     int touched = -1;
+    juce::String descText;
+    double descUntil = 0.0;
     double touchedUntil = 0.0;
     juce::String shownPreset;
     int progNum = 1;

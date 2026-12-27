@@ -25,14 +25,14 @@ RockMachineEditor::RockMachineEditor (RockMachineProcessor& p)
     const K ks[] = {
         { lay::compX[0], lay::row1, 13.0f, P::peak,     "PEAK REDUCTION", bakedAngle::peak, "PEAK REDUCTION: how much the optical compressor works (watch the needle)" },
         { lay::compX[1], lay::row1, lay::kr, P::compGain, "GAIN",           bakedAngle::gain, "GAIN: level after the compressor" },
-        { lay::compX[2], lay::row1, lay::kr, P::tube,     "TUBE",           bakedAngle::tube, "TUBE: colour of the tube make-up stage, from clean to warm and thick" },
-        { lay::compX[0], lay::row2, lay::kr, P::emphasis, "EMPHASIS",       bakedAngle::emph, "EMPHASIS: left = the compressor reacts to the lows (thicker), right = to the highs (smoother, velvety)" },
+        { lay::compX[2], lay::row1, lay::kr, P::tube,     "TUBE",           bakedAngle::tube, "TUBE: tube make-up stage - from clean to warm, thick and slightly driven" },
+        { lay::compX[0], lay::row2, lay::kr, P::emphasis, "EMPHASIS",       bakedAngle::emph, "EMPHASIS: left = thicker, chestier low-mids (and the compressor reacts to the bass); right = smoother, rounder top (it reacts to the highs)" },
         { lay::compX[1], lay::row2, lay::kr, P::compMix,  "MIX",            bakedAngle::cmix, "MIX: parallel compression - blend of the compressed and the direct sound" },
-        { lay::colorX, lay::colorY, lay::colorR, P::color, "COLOR",         bakedAngle::color, "COLOR: left = clean, tight EQ; right = broad passive curves + transformer warmth" },
+        { lay::colorX, lay::colorY, lay::colorR, P::color, "COLOR",         bakedAngle::color, "COLOR: left = clean, tight EQ; right = broad passive curves + transformer: more low-end weight, rounder top, a little saturation" },
         { lay::spX[0], lay::row1, 14.0f,   P::type,     "TYPE",             bakedAngle::type, "TYPE: HALL / ROOM / VOCAL / PLATE / EARLY / GATE / REVERSE" },
-        { lay::spX[1], lay::row1, lay::kr, P::time,     "TIME",             bakedAngle::time, "TIME: reverb time (GATE / REVERSE / EARLY: liveness). DIRTY mode: fully up = infinite" },
-        { lay::spX[2], lay::row1, lay::kr, P::predelay, "PRE-DELAY",        bakedAngle::pre, "PRE-DELAY: VINTAGE up to 50 ms, CLEAN up to 500 ms, DIRTY up to 2 s" },
-        { lay::spX[3], lay::row1, lay::kr, P::tone,     "TONE",             bakedAngle::tone, "TONE: how bright the reverb tail stays" },
+        { lay::spX[1], lay::row1, lay::kr, P::time,     "TIME",             bakedAngle::time, "TIME: reverb time (GATE / REVERSE / EARLY: liveness)." },
+        { lay::spX[2], lay::row1, lay::kr, P::predelay, "PRE-DELAY",        bakedAngle::pre, "PRE-DELAY: VINTAGE / TAPE up to 50 ms, CLEAN up to 500 ms" },
+        { lay::spX[3], lay::row1, lay::kr, P::tone,     "TONE",             bakedAngle::tone, "TONE: colour of the reverb - left = dark, muffled tail; middle = natural; right = bright, airy, sparkly" },
         { lay::spX[0], lay::row2, lay::kr, P::revMix,   "MIX",              bakedAngle::rmix, "MIX: dry / reverb balance (50 % = both at full level)" },
         { lay::spX[1], lay::row2, lay::kr, P::lowcut,   "LOW CUT",          bakedAngle::lowcut, "LOW CUT: removes the lows from the reverb only (no mud)" },
         { lay::spX[2], lay::row2, lay::kr, P::width,    "WIDTH",            bakedAngle::width, "WIDTH: stereo width of the reverb (0 = mono, 50 % = normal, 100 % = extra wide)" },
@@ -66,7 +66,7 @@ RockMachineEditor::RockMachineEditor (RockMachineProcessor& p)
     content.addAndMakeVisible (*limit);
     modeSw.get = [this] { return (int) proc.param (P::mode); };
     modeSw.set = [this] (int m) { proc.setParam (P::mode, (float) m); };
-    modeSw.setTooltip ("VINTAGE: the 16-bit / 31.25 kHz / 12 kHz machine sound. CLEAN: same reverbs, full bandwidth. DIRTY: crushed and saturated, infinite TIME");
+    modeSw.setTooltip ("VINTAGE: the 16-bit / 31.25 kHz / 12 kHz machine sound. CLEAN: same reverbs, full bandwidth. TAPE: vintage reverb + the whole sound through a worn tape deck (soft saturation, head bump, rounded top, slight wow)");
     content.addAndMakeVisible (modeSw);
     power.onClick = [this] { proc.setParam (P::power, proc.param (P::power) > 0.5f ? 0.0f : 1.0f); };
     power.setTooltip ("POWER (off = untouched signal)");
@@ -121,22 +121,33 @@ void RockMachineEditor::timerCallback()
     else if (changed > 2) touched = -1;
 
     const auto nm = proc.getPresetName();
-    if (nm != shownPreset) { shownPreset = nm; progNum = proc.programNumber(); touched = -1; }   // the disk is read only when the program changes
+    if (nm != shownPreset)
+    {
+        shownPreset = nm; progNum = proc.programNumber(); touched = -1;     // the disk is read only when the program changes
+        // a factory program: say what it does to the sound for a few seconds
+        const auto& fp = getFactoryPresets();
+        descText = {};
+        if (! proc.currentUserPreset().existsAsFile() && juce::isPositiveAndBelow (proc.getCurrentProgram(), (int) fp.size())
+             && nm == fp[(size_t) proc.getCurrentProgram()].name)
+            descText = fp[(size_t) proc.getCurrentProgram()].desc;
+        descUntil = now + 4500.0;
+    }
 
     juce::String l1 = juce::String (juce::jlimit (0, 99, progNum)).paddedLeft ('0', 2) + " " + shownPreset;
     juce::String l2;
-    if (touched >= 0 && now < touchedUntil)
+    if (touched < 0 && descText.isNotEmpty() && now < descUntil) l2 = descText;
+    else if (touched >= 0 && now < touchedUntil)
     {
         auto* prm = proc.apvts.getParameter (P::idStr (touched));
         l2 = prm->getName (40).toUpperCase() + "  " + prm->getText (prm->getValue(), 40);
         if (touched == P::predelay)
-            l2 = "PRE-DELAY  " + juce::String (juce::roundToInt (n85::Core::predelayMs ((int) proc.param (P::mode), proc.param (P::predelay)))) + " ms";
+            l2 = "PRE-DELAY  " + juce::String (juce::roundToInt (n85::Core::predelayMs (RockMachineProcessor::coreModeFor ((int) proc.param (P::mode)), proc.param (P::predelay)))) + " ms";
     }
     else
     {
         touched = -1;
         const float t = proc.param (P::time);
-        const juce::String tt = n85::Core::infinite ((int) proc.param (P::mode), t) ? juce::String ("INF") : (t < 10.0f ? juce::String (t, 1) + "s" : juce::String (juce::roundToInt (t)) + "s");
+        const juce::String tt = n85::Core::infinite (RockMachineProcessor::coreModeFor ((int) proc.param (P::mode)), t) ? juce::String ("INF") : (t < 10.0f ? juce::String (t, 1) + "s" : juce::String (juce::roundToInt (t)) + "s");
         l2 = Choices::types[(int) proc.param (P::type)] + "  -  " + Choices::modes[(int) proc.param (P::mode)] + "  -  " + tt;
     }
     vfd.set (l1, l2, on);
@@ -158,7 +169,8 @@ void RockMachineEditor::showProgramMenu()
     for (int i = 0; i < (int) presets.size(); ++i)
     {
         if (cat != presets[(size_t) i].cat) { flush(); cat = presets[(size_t) i].cat; }
-        sub.addItem (i + 1, juce::String (i + 1).paddedLeft ('0', 2) + "  " + presets[(size_t) i].name, true, ! userActive && i == proc.getCurrentProgram());
+        sub.addItem (i + 1, juce::String (i + 1).paddedLeft ('0', 2) + "  " + juce::String (presets[(size_t) i].name).paddedRight (' ', 21)
+                            + "   " + juce::String (presets[(size_t) i].desc).toLowerCase(), true, ! userActive && i == proc.getCurrentProgram());
     }
     flush();
     auto user = proc.userPresets();
